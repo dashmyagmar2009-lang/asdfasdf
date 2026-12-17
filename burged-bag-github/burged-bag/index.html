@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131c">
+<meta name="description" content="Бүргэд баг — тоглоомын жижиг ертөнц. Chess, Snake, 2048, Memory, Tic Tac Toe, Reaction.">
+<title>Бүргэд баг — Mini Game Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10131c;--panel:#191e2b;--panel2:#202738;--line:#2b3447;--muted:#9aa6bb;--text:#f4f6fb;--gold:#f6c85f;--cyan:#62d9d0;--purple:#a78bfa;--red:#ff7185;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#28324a 0,transparent 40%),radial-gradient(ellipse at 100% 20%,#253044 0,transparent 35%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.shell{max-width:1200px;margin:auto;padding:24px 22px 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffe08a,#e89d35);display:grid;place-items:center;color:#20202a;font-size:27px;box-shadow:0 8px 24px #e8a63b44}.brand-name{font-family:"Russo One",sans-serif;letter-spacing:.5px;font-size:22px}.brand-sub{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.top-pill{border:1px solid var(--line);background:#ffffff08;padding:9px 14px;border-radius:999px;color:#c5cede;font-size:12px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin:0 0 28px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}.hero h1{font-family:"Russo One",sans-serif;font-size:clamp(34px,6vw,62px);line-height:1.03;margin:12px 0 12px;letter-spacing:-1px}.hero h1 span{color:var(--gold)}.hero p{color:var(--muted);max-width:540px;line-height:1.7;margin:0;font-size:14px}.hero-mark{font-size:clamp(65px,11vw,120px);filter:drop-shadow(0 12px 25px #0008);opacity:.92}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:34px 0 15px}.section-head h2{font-size:17px;margin:0}.section-head small{color:var(--muted)}
+.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.game-card{position:relative;text-align:left;border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(145deg,#202839,#171d29);color:var(--text);min-height:150px;overflow:hidden;transition:.2s transform,.2s border-color,.2s background}.game-card:hover{transform:translateY(-4px);border-color:#65738d;background:linear-gradient(145deg,#29364b,#1a2231)}.game-card .emoji{font-size:30px;margin-bottom:13px;display:block}.game-card strong{font-size:15px;display:block}.game-card small{color:var(--muted);font-size:12px;display:block;margin-top:6px}.game-card .arrow{position:absolute;right:17px;top:17px;color:#7e8ba3}.tag{position:absolute;right:16px;bottom:16px;font-size:9px;color:var(--gold);letter-spacing:1px;font-weight:800}
+.game-view{display:none}.game-view.active{display:block}.home-view.hidden{display:none}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0}.back-btn,.soft-btn,.primary-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:700;font-size:12px}.back-btn:hover,.soft-btn:hover{background:var(--panel2)}.primary-btn{background:var(--gold);border-color:var(--gold);color:#201d17}.primary-btn:hover{filter:brightness(1.06)}.game-title{font-family:"Russo One",sans-serif;font-size:28px;margin:12px 0 5px}.game-desc{color:var(--muted);font-size:13px;margin:0 0 20px}.play-panel{background:linear-gradient(145deg,#1d2534,#171d29);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:var(--shadow)}
+.center{text-align:center}.muted{color:var(--muted)}.stat-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#111722;border:1px solid var(--line);padding:9px 14px;border-radius:12px;min-width:90px}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:18px}
+#chess-layout{display:grid;grid-template-columns:minmax(260px,560px) minmax(190px,1fr);gap:20px;align-items:start}.chess-board{width:100%;display:grid;grid-template-columns:repeat(8,1fr);border:7px solid #293346;border-radius:9px;overflow:hidden;box-shadow:0 18px 45px #0008;aspect-ratio:1}.square{border:0;border-radius:0;aspect-ratio:1;display:grid;place-items:center;padding:0;position:relative;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(25px,5.2vw,52px);line-height:1}.light{background:#e8d8b6;color:#1a1b20}.dark{background:#77916e;color:#fff}.square.selected{box-shadow:inset 0 0 0 5px #f6c85f}.square.last{background:#c4b45e}.square .dot{position:absolute;width:24%;height:24%;border-radius:50%;background:#17251d66}.square.capture:after{content:"";position:absolute;inset:5%;border:4px solid #263f2a99;border-radius:50%}.piece-white{ text-shadow:0 1px 2px #222;}.piece-black{text-shadow:0 1px 1px #fff6}
+.chess-side h3{margin:0 0 10px;font-size:14px}.status-box{padding:12px;background:#111722;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:14px}.moves{max-height:240px;overflow:auto;background:#111722;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;color:#cbd4e4;line-height:1.9}.moves span{display:inline-block;min-width:43px;color:#7f8ba1}.chess-controls{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.chess-controls button{flex:1}.promotion{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.promotion button{font-size:24px;min-width:48px}
+.tic-board{display:grid;grid-template-columns:repeat(3,minmax(70px,110px));gap:9px;justify-content:center;margin:20px auto}.tic-cell{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:#111722;color:var(--gold);font-size:42px;font-weight:800}.tic-cell:hover{background:#273247}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(54px,90px));gap:9px;justify-content:center;margin:20px auto}.memory-card{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:#29364b;color:var(--gold);font-size:27px;font-weight:800}.memory-card.open,.memory-card.matched{background:#111722}.memory-card.matched{border-color:#62d9d0;color:#62d9d0}
+#snake{display:block;background:#101722;border:5px solid #293346;border-radius:12px;width:min(100%,440px);margin:16px auto;touch-action:none}.dpad{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin-top:10px}.dpad button{height:42px;border:1px solid var(--line);background:var(--panel2);color:white;border-radius:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(48px,76px));gap:8px;justify-content:center;margin:20px auto;padding:9px;background:#111722;border-radius:14px;width:max-content}.tile{width:clamp(48px,15vw,76px);height:clamp(48px,15vw,76px);border-radius:9px;display:grid;place-items:center;background:#283346;color:#f4f6fb;font-weight:800;font-size:clamp(17px,4vw,25px)}.tile.v2{background:#eee4da;color:#665d54}.tile.v4{background:#ede0c8;color:#665d54}.tile.v8{background:#f2b179}.tile.v16{background:#f59563}.tile.v32{background:#f67c5f}.tile.v64{background:#f65e3b}.tile.v128,.tile.v256,.tile.v512{background:#edcf72;color:#463e32}.tile.v1024,.tile.v2048{background:#e9c34b;color:#453a21}
+.reaction-box{min-height:240px;border-radius:16px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;background:#252f42;color:white;padding:24px;user-select:none;cursor:pointer}.reaction-box.waiting{background:#9d354b}.reaction-box.ready{background:#237b68}.reaction-box h2{font-size:25px;margin:0 0 8px}.reaction-box p{margin:0;color:#e4eaf3;font-size:13px}
+footer{margin-top:45px;border-top:1px solid var(--line);padding-top:20px;color:#78859b;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-mark{display:none}#chess-layout{grid-template-columns:1fr}.chess-side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chess-side h3,.chess-controls,.promotion{grid-column:1/-1}.moves{max-height:150px}}
+@media(max-width:430px){.shell{padding:17px 13px 40px}.top-pill{display:none}.game-grid{gap:10px}.game-card{padding:14px;min-height:135px}.game-card .emoji{font-size:26px}.chess-board{border-width:4px}.chess-side{display:block}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><div class="logo">♟</div><div><div class="brand-name">БҮРГЭД БАГ</div><div class="brand-sub">MINI GAME ARCADE</div></div></div>
+  <div class="top-pill">✦ PLAY • THINK • REPEAT</div>
+</header>
+<main>
+<section id="home" class="home-view">
+  <div class="hero"><div><div class="eyebrow">WELCOME TO THE ARENA</div><h1>Тоглоомын <span>ертөнц.</span></h1><p>Тархиа сорь, хурд хүчээ шалга, эсвэл зүгээр л амар. Бүргэд багийн жижиг тоглоомууд чамайг хүлээж байна.</p></div><div class="hero-mark">🦅</div></div>
+  <div class="section-head"><h2>Тоглоом сонгох</h2><small id="game-count">6 тоглоом</small></div>
+  <div class="game-grid">
+    <button class="game-card" onclick="openGame('chess')"><span class="emoji">♟️</span><strong>Шатар · Chess</strong><small>Бүрэн дүрэмтэй шатар</small><span class="tag">STRATEGY</span><span class="arrow">↗</span></button>
+    <button class="game-card" onclick="openGame('snake')"><span class="emoji">🐍</span><strong>Могой · Snake</strong><small>Өсөж томор, өөрийгөө бүү хаз</small><span class="tag">ARCADE</span><span class="arrow">↗</span></button>
+    <button class="game-card" onclick="openGame('2048')"><span class="emoji">🔢</span><strong>2048</strong><small>Ижил тоонуудыг нэгтгэ</small><span class="tag">PUZZLE</span><span class="arrow">↗</span></button>
+    <button class="game-card" onclick="openGame('memory')"><span class="emoji">🧠</span><strong>Ой тогтоолт</strong><small>Хос картуудыг олоорой</small><span class="tag">BRAIN</span><span class="arrow">↗</span></button>
+    <button class="game-card" onclick="openGame('tic')"><span class="emoji">⭕</span><strong>X ба O</strong><small>3-ыг дараалуулж хож</small><span class="tag">CLASSIC</span><span class="arrow">↗</span></button>
+    <button class="game-card" onclick="openGame('reaction')"><span class="emoji">⚡</span><strong>Reaction Test</strong><small>Хариу үйлдлийн хурдаа шалга</small><span class="tag">SPEED</span><span class="arrow">↗</span></button>
+  </div>
+  <div class="section-head"><h2>Бүргэдийн зөвлөгөө</h2><small>Өдөр бүр нэг сорил</small></div>
+  <div class="play-panel"><div style="display:flex;gap:15px;align-items:center"><div style="font-size:30px">🎯</div><div><b style="font-size:13px">Жижиг алхам, том ялалт.</b><div class="muted" style="font-size:12px;margin-top:4px">Өөрийнхөө рекордыг эвдэхийг хичээгээрэй. Амжилт хүсье!</div></div></div></div>
+</section>
+
+<section id="chess" class="game-view">
+  <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div>
+  <h2 class="game-title">Шатар · Chess</h2><p class="game-desc">Цагаан талаас эхэл. Дүрмээр зөвшөөрөгдсөн нүүдлүүд л хийгдэнэ.</p>
+  <div class="play-panel" id="chess-layout">
+    <div><div id="chess-board" class="chess-board" aria-label="Chess board"></div><div class="chess-controls"><button class="soft-btn" onclick="undoChess()">↶ Буцах</button><button class="soft-btn" onclick="flipBoard()">⇅ Эргүүлэх</button><button class="primary-btn" onclick="resetChess()">Шинэ тоглоом</button></div></div>
+    <aside class="chess-side"><h3>Тоглоомын мэдээлэл</h3><div><div id="chess-status" class="status-box">Цагаан нүүнэ.</div><div id="promotion" class="promotion"></div></div><h3>Нүүдлийн түүх</h3><div id="move-list" class="moves">Нүүдэл алга.</div></aside>
+  </div>
+</section>
+
+<section id="snake" class="game-view">
+ <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div><h2 class="game-title">Могой · Snake</h2><p class="game-desc">Сум эсвэл WASD ашигла. Утсан дээр товчлууруудаар удирдаарай.</p>
+ <div class="play-panel center"><div class="stat-row"><div class="stat"><small>ОНОО</small><b id="snake-score">0</b></div><div class="stat"><small>РЕКОРД</small><b id="snake-best">0</b></div></div><canvas id="snake-canvas" width="400" height="400"></canvas><button class="primary-btn" onclick="startSnake()">▶ Эхлүүлэх / Дахин эхлүүлэх</button><div class="dpad"><span></span><button onclick="setSnakeDir(0,-1)">↑</button><span></span><button onclick="setSnakeDir(-1,0)">←</button><button onclick="setSnakeDir(0,1)">↓</button><button onclick="setSnakeDir(1,0)">→</button></div><p class="muted" id="snake-message" style="font-size:12px">Эхлүүлэх товчийг дар.</p></div>
+</section>
+
+<section id="2048" class="game-view">
+ <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div><h2 class="game-title">2048</h2><p class="game-desc">Сумны товч эсвэл WASD ашиглан хавтангуудыг хөдөлгө. 2048-д хүр!</p>
+ <div class="play-panel center"><div class="stat-row"><div class="stat"><small>ОНОО</small><b id="2048-score">0</b></div><div class="stat"><small>РЕКОРД</small><b id="2048-best">0</b></div></div><div id="tiles" class="tiles"></div><button class="primary-btn" onclick="new2048()">Шинэ тоглоом</button><p class="muted" id="2048-message" style="font-size:12px">← ↑ → ↓ эсвэл WASD</p></div>
+</section>
+
+<section id="memory" class="game-view">
+ <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div><h2 class="game-title">Ой тогтоолт</h2><p class="game-desc">Картуудыг эргүүлж ижил дүрсүүдийг хослуулаарай.</p>
+ <div class="play-panel center"><div class="stat-row"><div class="stat"><small>НҮҮДЭЛ</small><b id="memory-moves">0</b></div><div class="stat"><small>ОЛСОН ХОС</small><b id="memory-pairs">0 / 8</b></div></div><div id="memory-grid" class="memory-grid"></div><button class="primary-btn" onclick="newMemory()">Дахин эхлүүлэх</button><p id="memory-message" class="muted" style="font-size:12px">Бүх 8 хосыг олоорой.</p></div>
+</section>
+
+<section id="tic" class="game-view">
+ <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div><h2 class="game-title">X ба O</h2><p class="game-desc">Найзтайгаа нэг төхөөрөмж дээр ээлжилж тоглоорой.</p>
+ <div class="play-panel center"><div class="stat-row"><div class="stat"><small>ЭЭЛЖ</small><b id="tic-turn">X</b></div></div><div id="tic-board" class="tic-board"></div><p id="tic-status" class="muted" style="font-size:13px">X эхэлнэ.</p><button class="primary-btn" onclick="newTic()">Дахин эхлүүлэх</button></div>
+</section>
+
+<section id="reaction" class="game-view">
+ <div class="toolbar"><button class="back-btn" onclick="goHome()">← Нүүр хуудас</button></div><h2 class="game-title">Reaction Test</h2><p class="game-desc">Ногоон өнгө асах хүртэл хүлээгээд аль болох хурдан дар.</p>
+ <div class="play-panel center"><div class="stat-row"><div class="stat"><small>СҮҮЛИЙН ҮР ДҮН</small><b id="reaction-last">—</b></div><div class="stat"><small>ШИЛДЭГ</small><b id="reaction-best">—</b></div></div><div id="reaction-box" class="reaction-box" onclick="reactionClick()"><div><h2>Бэлэн үү?</h2><p>Эхлүүлэх товчийг дар.</p></div></div><div style="margin-top:15px"><button id="reaction-start" class="primary-btn" onclick="startReaction()">Эхлүүлэх</button></div></div>
+</section>
+</main>
+<footer><span>© 2026 Бүргэд баг · Mini Game Arcade</span><span>Made for fun. Play fair. 🦅</span></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function openGame(id){$('home').classList.add('hidden');document.querySelectorAll('.game-view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');if(id==='chess')renderChess();if(id==='snake')drawSnake();if(id==='2048')render2048();if(id==='memory'&&!memoryCards.length)newMemory();if(id==='tic')renderTic();if(id==='reaction')resetReactionView();window.scrollTo({top:0,behavior:'smooth'});}
+function goHome(){document.querySelectorAll('.game-view').forEach(v=>v.classList.remove('active'));$('home').classList.remove('hidden');stopSnake();clearTimeout(reactionTimer);window.scrollTo({top:0,behavior:'smooth'});}
+
+// CHESS — chess.js handles legal moves, checks, castling, en passant, promotion and game endings.
+let chess, selected=null, legalTargets=[], flipped=false, lastMove=null;
+const pieceGlyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+function resetChess(){chess=new Chess();selected=null;legalTargets=[];lastMove=null;renderChess();}
+function renderChess(){
+ if(!chess)resetChess();
+ const board=$('chess-board');board.innerHTML='';
+ let matrix=chess.board();if(flipped)matrix=matrix.slice().reverse().map(r=>r.slice().reverse());
+ matrix.forEach((row,ri)=>row.forEach((piece,fi)=>{
+  const rank=flipped?7-ri:ri, file=flipped?7-fi:fi;
+  const sq=String.fromCharCode(97+file)+(8-rank);
+  const btn=document.createElement('button');btn.className='square '+(((rank+file)%2===0)?'light':'dark');btn.setAttribute('aria-label',sq);
+  if(selected===sq)btn.classList.add('selected');if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add('last');
+  const isTarget=legalTargets.includes(sq);if(isTarget){if(piece)btn.classList.add('capture');else{const dot=document.createElement('i');dot.className='dot';btn.append(dot);}}
+  if(piece){const span=document.createElement('span');span.className=piece.color==='w'?'piece-white':'piece-black';span.textContent=pieceGlyph[piece.color+piece.type];btn.append(span);}
+  btn.onclick=()=>chessSquare(sq);board.append(btn);
+ }));
+ const status=$('chess-status');let msg=chess.turn()==='w'?'Цагаан нүүнэ.':'Хар нүүнэ.';
+ if(chess.isCheckmate())msg='♚ Мат! '+(chess.turn()==='w'?'Хар':'Цагаан')+' яллаа.';
+ else if(chess.isStalemate())msg='Тэнцээ — пат.';
+ else if(chess.isThreefoldRepetition())msg='Тэнцээ — гурван удаагийн давталт.';
+ else if(chess.isDraw())msg='Тэнцээ — тоглоом дууслаа.';
+ else if(chess.isCheck())msg+=' ШАЛАГДЛАА!';
+ status.textContent=msg;
+ const history=chess.history();$('move-list').innerHTML=history.length?Array.from({length:Math.ceil(history.length/2)},(_,i)=>`<div><span>${i+1}.</span>${history[i*2]||''}　${history[i*2+1]||''}</div>`).join(''):'Нүүдэл алга.';
+ $('promotion').innerHTML='';
+}
+function chessSquare(sq){
+ if(chess.isGameOver())return;
+ const piece=chess.get(sq);
+ if(selected&&legalTargets.includes(sq)){
+  const moving=chess.get(selected),needsPromotion=moving&&moving.type==='p'&&(sq[1]==='8'||sq[1]==='1');
+  if(needsPromotion){$('promotion').innerHTML='<span class="muted" style="font-size:12px;align-self:center">Хүүг:</span>';['q','r','b','n'].forEach(p=>{const b=document.createElement('button');b.className='soft-btn';b.textContent=pieceGlyph[chess.turn()+p];b.onclick=()=>makeChessMove(sq,p);$('promotion').append(b);});return;}
+  makeChessMove(sq,'q');return;
+ }
+ if(piece&&piece.color===chess.turn()){selected=sq;legalTargets=chess.moves({square:sq,verbose:true}).map(m=>m.to);}
+ else{selected=null;legalTargets=[];}
+ renderChess();
+}
+function makeChessMove(to,promotion){try{const m=chess.move({from:selected,to,promotion});if(m)lastMove=m;}catch(e){}selected=null;legalTargets=[];renderChess();}
+function undoChess(){if(chess&&chess.history().length){chess.undo();lastMove=null;selected=null;legalTargets=[];renderChess();}}
+function flipBoard(){flipped=!flipped;renderChess();}
+
+// TIC TAC TOE
+let ticCells=Array(9).fill(''),ticTurn='X',ticDone=false;
+function newTic(){ticCells=Array(9).fill('');ticTurn='X';ticDone=false;renderTic();}
+function renderTic(){ $('tic-board').innerHTML='';ticCells.forEach((v,i)=>{const b=document.createElement('button');b.className='tic-cell';b.textContent=v;b.disabled=!!v||ticDone;b.onclick=()=>ticPlay(i);$('tic-board').append(b);});$('tic-turn').textContent=ticTurn;$('tic-status').textContent=ticDone?$('tic-status').textContent:ticTurn+'-ийн ээлж.';}
+function ticPlay(i){if(ticCells[i]||ticDone)return;ticCells[i]=ticTurn;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const won=wins.some(line=>line.every(n=>ticCells[n]===ticTurn));if(won){ticDone=true;$('tic-status').textContent=ticTurn+' яллаа! 🎉';}else if(ticCells.every(Boolean)){ticDone=true;$('tic-status').textContent='Тэнцээ!';}else{ticTurn=ticTurn==='X'?'O':'X';$('tic-status').textContent=ticTurn+'-ийн ээлж.';}renderTic();}
+
+// MEMORY
+const memorySymbols=['🦅','🐺','🐉','⚡','🔥','🌙','💎','🎯'];let memoryCards=[],memoryOpen=[],memoryMatched=[],memoryMoves=0,memoryLock=false;
+function newMemory(){memoryCards=[...memorySymbols,...memorySymbols].sort(()=>Math.random()-.5);memoryOpen=[];memoryMatched=[];memoryMoves=0;memoryLock=false;$('memory-message').textContent='Бүх 8 хосыг олоорой.';renderMemory();}
+function renderMemory(){$('memory-moves').textContent=memoryMoves;$('memory-pairs').textContent=memoryMatched.length/2+' / 8';$('memory-grid').innerHTML='';memoryCards.forEach((s,i)=>{const b=document.createElement('button');b.className='memory-card'+(memoryOpen.includes(i)?' open':'')+(memoryMatched.includes(i)?' matched':'');b.textContent=(memoryOpen.includes(i)||memoryMatched.includes(i))?s:'?';b.disabled=memoryMatched.includes(i)||memoryLock;b.onclick=()=>flipMemory(i);$('memory-grid').append(b);});}
+function flipMemory(i){if(memoryLock||memoryOpen.includes(i)||memoryMatched.includes(i))return;memoryOpen.push(i);if(memoryOpen.length===2){memoryMoves++;if(memoryCards[memoryOpen[0]]===memoryCards[memoryOpen[1]]){memoryMatched.push(...memoryOpen);memoryOpen=[];if(memoryMatched.length===16)$('memory-message').textContent='Гайхалтай! Бүх хосыг '+memoryMoves+' нүүдлээр оллоо.';}else{memoryLock=true;setTimeout(()=>{memoryOpen=[];memoryLock=false;renderMemory();},750);}}renderMemory();}
+
+// 2048
+let grid2048=[],score2048=0,best2048=Number(localStorage.getItem('burged-2048-best')||0);
+function new2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;spawn2048();spawn2048();render2048();}
+function spawn2048(){const empty=[];grid2048.forEach((r,y)=>r.forEach((v,x)=>{if(!v)empty.push([y,x]);}));if(empty.length){const [y,x]=empty[Math.floor(Math.random()*empty.length)];grid2048[y][x]=Math.random()<.9?2:4;}}
+function slideLine(row){let a=row.filter(Boolean),gain=0;for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;gain+=a[i];a.splice(i+1,1);}while(a.length<4)a.push(0);return [a,gain];}
+function move2048(dir){let changed=false,gain=0;for(let i=0;i<4;i++){let line=dir==='left'||dir==='right'?grid2048[i].slice():grid2048.map(r=>r[i]);if(dir==='right'||dir==='down')line.reverse();let [n,g]=slideLine(line);if(dir==='right'||dir==='down')n.reverse();if(dir==='left'||dir==='right'){if(n.some((v,j)=>v!==grid2048[i][j]))changed=true;grid2048[i]=n;}else{if(n.some((v,j)=>v!==grid2048[j][i]))changed=true;n.forEach((v,j)=>grid2048[j][i]=v);}gain+=g;}if(changed){score2048+=gain;spawn2048();if(score2048>best2048){best2048=score2048;localStorage.setItem('burged-2048-best',best2048);}render2048();if(!canMove2048())$('2048-message').textContent='Тоглоом дууслаа. Дахин эхлүүлээрэй.';else if(grid2048.some(r=>r.includes(2048)))$('2048-message').textContent='2048! Чи чадлаа! 🎉';}}
+function canMove2048(){for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(!grid2048[y][x])return true;if(x<3&&grid2048[y][x]===grid2048[y][x+1])return true;if(y<3&&grid2048[y][x]===grid2048[y+1][x])return true;}return false;}
+function render2048(){$('2048-score').textContent=score2048;$('2048-best').textContent=best2048;$('tiles').innerHTML='';grid2048.forEach(row=>row.forEach(v=>{const d=document.createElement('div');d.className='tile'+(v?' v'+Math.min(v,2048):'');d.textContent=v||'';$('tiles').append(d);}));}
+new2048();
+
+// SNAKE
+const canvas=$('snake-canvas'),ctx=canvas.getContext('2d'),cell=20,units=20;let snake=[],food={x:10,y:10},snakeDir={x:1,y:0},nextDir={x:1,y:0},snakeTimer=null,snakeScore=0,snakeRunning=false,snakeBest=Number(localStorage.getItem('burged-snake-best')||0);
+function startSnake(){stopSnake();snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];snakeDir={x:1,y:0};nextDir={x:1,y:0};snakeScore=0;snakeRunning=true;food={x:14,y:10};$('snake-message').textContent='Амжилт хүсье!';$('snake-score').textContent=0;$('snake-best').textContent=snakeBest;drawSnake();snakeTimer=setInterval(tickSnake,115);}
+function stopSnake(){if(snakeTimer)clearInterval(snakeTimer);snakeTimer=null;snakeRunning=false;}
+function setSnakeDir(x,y){if(x!==-snakeDir.x||y!==-snakeDir.y)nextDir={x,y};}
+function tickSnake(){snakeDir=nextDir;const head={x:snake[0].x+snakeDir.x,y:snake[0].y+snakeDir.y};if(head.x<0||head.y<0||head.x>=units||head.y>=units||snake.some((p,i)=>i>0&&p.x===head.x&&p.y===head.y)){stopSnake();$('snake-message').textContent='Тоглоом дууслаа! Дахин эхлүүлээрэй.';return;}snake.unshift(head);if(head.x===food.x&&head.y===food.y){snakeScore+=10;$('snake-score').textContent=snakeScore;if(snakeScore>snakeBest){snakeBest=snakeScore;localStorage.setItem('burged-snake-best',snakeBest);$('snake-best').textContent=snakeBest;}let p;do{p={x:Math.floor(Math.random()*units),y:Math.floor(Math.random()*units)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;}else snake.pop();drawSnake();}
+function drawSnake(){ctx.fillStyle='#101722';ctx.fillRect(0,0,400,400);ctx.fillStyle='#ff7185';ctx.beginPath();ctx.arc(food.x*cell+10,food.y*cell+10,7,0,Math.PI*2);ctx.fill();snake.forEach((p,i)=>{ctx.fillStyle=i?'#62b8a6':'#9ae6b4';ctx.fillRect(p.x*cell+1,p.y*cell+1,18,18);});$('snake-best').textContent=snakeBest;}
+document.addEventListener('keydown',e=>{const map={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(map[e.key]){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();const [x,y]=map[e.key];if($('snake').classList.contains('active'))setSnakeDir(x,y);if($('2048').classList.contains('active'))move2048(({ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key]);}});
+new2048();newMemory();newTic();resetChess();drawSnake();
+
+// REACTION
+let reactionState='idle',reactionTimer=null,reactionStart=0,reactionBest=Number(localStorage.getItem('burged-reaction-best')||0);
+function resetReactionView(){$('reaction-best').textContent=reactionBest?reactionBest+' ms':'—';}
+function startReaction(){clearTimeout(reactionTimer);reactionState='waiting';$('reaction-box').className='reaction-box waiting';$('reaction-box').innerHTML='<div><h2>Хүлээ...</h2><p>Ногоон болох хүртэл бүү дар!</p></div>';$('reaction-start').disabled=true;reactionTimer=setTimeout(()=>{reactionState='ready';reactionStart=performance.now();$('reaction-box').className='reaction-box ready';$('reaction-box').innerHTML='<div><h2>ОДОО ДАР!</h2><p>Аль болох хурдан!</p></div>';},1000+Math.random()*3500);}
+function reactionClick(){if(reactionState==='waiting'){clearTimeout(reactionTimer);reactionState='early';$('reaction-box').className='reaction-box waiting';$('reaction-box').innerHTML='<div><h2>Хэтэрхий эрт! 😅</h2><p>Дахин оролдоорой.</p></div>';$('reaction-start').disabled=false;}else if(reactionState==='ready'){const ms=Math.round(performance.now()-reactionStart);$('reaction-last').textContent=ms+' ms';if(!reactionBest||ms<reactionBest){reactionBest=ms;localStorage.setItem('burged-reaction-best',ms);}$('reaction-best').textContent=reactionBest+' ms';reactionState='done';$('reaction-box').className='reaction-box';$('reaction-box').innerHTML=`<div><h2>${ms} ms</h2><p>${ms<220?'Маш хурдан!':ms<320?'Сайн байна!':'Дахин оролдоод рекордоо эвдээрэй.'}</p></div>`;$('reaction-start').disabled=false;}}
+$('reaction-box').addEventListener('click',()=>{if(reactionState==='idle'||reactionState==='done'||reactionState==='early')return;});
+function resetReactionView(){reactionState='idle';$('reaction-start').disabled=false;$('reaction-box').className='reaction-box';$('reaction-box').innerHTML='<div><h2>Бэлэн үү?</h2><p>Эхлүүлэх товчийг дар.</p></div>';resetReactionViewBest();}
+function resetReactionViewBest(){ $('reaction-best').textContent=reactionBest?reactionBest+' ms':'—'; }
+$('reaction-best').textContent=reactionBest?reactionBest+' ms':'—';
+</script>
+</body></html>
